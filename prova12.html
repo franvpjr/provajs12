@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Gerenciador de Notas</title>
+
+</head>
+<body>
+  <div class="container">
+    <h1>Gerenciador de Notas</h1>
+
+    <input type="text" id="tituloNota" placeholder="Digite o título da nota">
+    <button id="btnAdicionar">Adicionar Nota</button>
+
+    <ul id="listaNotas"></ul>
+  </div>
+
+  <script>
+    function carregarNotas() {
+      return JSON.parse(localStorage.getItem("notas")) || [];
+    }
+
+    function salvarNotas(notas) {
+      localStorage.setItem("notas", JSON.stringify(notas));
+    }
+
+    function exibirNotas() {
+      const listaNotas = document.getElementById("listaNotas");
+      listaNotas.innerHTML = "";
+
+      const notas = carregarNotas();
+
+      notas.forEach((nota, index) => {
+        const li = document.createElement("li");
+        li.textContent = nota.titulo;
+
+        const btnRemover = document.createElement("button");
+        btnRemover.textContent = "Remover";
+        btnRemover.onclick = () => {
+          removerNota(index);
+        };
+
+        li.appendChild(btnRemover);
+        listaNotas.appendChild(li);
+      });
+    }
+
+    function adicionarNota() {
+      const input = document.getElementById("tituloNota");
+      const titulo = input.value.trim();
+
+      if (titulo === "") {
+        alert("Digite um título para a nota!");
+        return;
+      }
+
+      let notas = carregarNotas();
+
+      if (notas.some(nota => nota.titulo === titulo)) {
+        alert("Já existe uma nota com esse título!");
+        return;
+      }
+
+      notas.push({ titulo });
+      salvarNotas(notas);
+      exibirNotas();
+
+      input.value = "";
+    }
+
+    function removerNota(index) {
+      let notas = carregarNotas();
+      notas.splice(index, 1);
+      salvarNotas(notas);
+      exibirNotas();
+    }
+
+    document.getElementById("btnAdicionar").addEventListener("click", adicionarNota);
+
+    window.onload = exibirNotas;
+  </script>
+</body>
+</html>
